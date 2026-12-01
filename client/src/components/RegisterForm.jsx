@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-function RegisterForm({ onLoggedIn }) {
+function RegisterForm({ onLoggedIn, disabled }) {   // `disabled` comes from App.jsx: true on the live site
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
@@ -15,16 +15,18 @@ function RegisterForm({ onLoggedIn }) {
       body: JSON.stringify({ email, name, password }),   // all three fields
     });
     const data = await res.json();
-    if (data.error) setError(data.error);
+    if (data.error) setError(data.error);               // e.g. the 403 "sign-up disabled" or "email in use"
     else onLoggedIn(data);
   }
 
   return (
     <form onSubmit={handleSubmit}>
-      <label>Email <input value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-      <label>Name <input value={name} onChange={(e) => setName(e.target.value)} /></label>
-      <label>Password <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-      <button>Register</button>
+      <label>Email <input value={email} onChange={(e) => setEmail(e.target.value)} disabled={disabled} /></label>
+      <label>Name <input value={name} onChange={(e) => setName(e.target.value)} disabled={disabled} /></label>
+      <label>Password <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} disabled={disabled} /></label>
+      <button disabled={disabled}>Register</button>
+      {/* show the "why" message only when the form is disabled */}
+      {disabled && <p role="note">Sign-up is disabled for this educational demo - new accounts can't be created on the live site. Use an account made during development.</p>}
       {error && <p role="alert">{error}</p>}
     </form>
   );
